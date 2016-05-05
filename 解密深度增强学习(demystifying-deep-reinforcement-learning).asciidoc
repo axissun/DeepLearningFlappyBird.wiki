@@ -1,6 +1,12 @@
-原文地址：http://www.nervanasys.com/demystifying-deep-reinforcement-learning/[demystifying-deep-reinforcement-learning]
+原文链接：
+http://www.nervanasys.com/demystifying-deep-reinforcement-learning[demystifying-deep-reinforcement-learning]
 
 Two years ago, a small company in London called DeepMind uploaded their pioneering paper “Playing Atari with Deep Reinforcement Learning” to Arxiv. In this paper they demonstrated how a computer learned to play Atari 2600 video games by observing just the screen pixels and receiving a reward when the game score increased. The result was remarkable, because the games and the goals in every game were very different and designed to be challenging for humans. The same model architecture, without any change, was used to learn seven different games, and in three of them the algorithm performed even better than a human!
+
 两年前，一家伦敦的小公司“DeepMind”在Arxiv上发表了创新性的论文“通过深度增强学习(Deep Reinforcement Learing)玩Atari游戏”。这该论文中，他们展示了一台电脑如何通过观察屏幕和通过游戏分数增加获取奖励来学习玩Atari游戏。结果是惊人的，这些游戏为人类设计的游戏都很具有挑战性。没有任何改变的同一的模型结构算法可以学习7种不同的游戏，且其中三个比人类表现的更优秀。
+
+It has been hailed since then as the first step towards general artificial intelligence – an AI that can survive in a variety of environments, instead of being confined to strict realms such as playing chess. No wonder DeepMind was immediately bought by Google and has been on the forefront of deep learning research ever since. In February 2015 their paper “Human-level control through deep reinforcement learning” was featured on the cover of Nature, one of the most prestigious journals in science. In this paper they applied the same model to 49 different games and achieved superhuman performance in half of them.
+
+从那时起，它被喻为向一般人工智能的第一步——一个不是被限制在下象棋等特定的领域，而是可以在各种环境下生存的AI。难怪DeepMind立即被谷歌收购，并从此一直是深学研究的前沿。在2015年2月他们的论文“通过深入的强化学习人类水平的控制”登陆科学界最负盛名的期刊之一—自然的封面。本文他们施加相同的模型到49款不同的游戏，并在半数游戏中的表现超过人类。
 
 
