@@ -9,4 +9,56 @@ It has been hailed since then as the first step towards general artificial intel
 
 从那时起，它被喻为向一般人工智能的第一步——一个不是被限制在下象棋等特定的领域，而是可以在各种环境下生存的AI。难怪DeepMind立即被谷歌收购，并从此一直是深学研究的前沿。在2015年2月他们的论文“通过深入的强化学习人类水平的控制”登陆科学界最负盛名的期刊之一—自然的封面。本文他们施加相同的模型到49款不同的游戏，并在半数游戏中的表现超过人类。
 
+Still, while deep models for supervised and unsupervised learning have seen widespread adoption in the community, deep reinforcement learning has remained a bit of a mystery. In this blog post I will be trying to demystify this technique and understand the rationale behind it. The intended audience is someone who already has background in machine learning and possibly in neural networks, but hasn’t had time to delve into reinforcement learning yet.
 
+尽管当前监督和无监督的学习模型深在社会上广泛运用，但深度强化学习仍然是有些神秘。在这篇博客，我将试图解密这种技术以及它背后的理念。目标受众是哪些已经有机器学习并可能有神经网络的背景，但还没有来得及深入强化学习人员。
+
+1. What are the main challenges in reinforcement learning? We will cover the credit assignment problem and the exploration-exploitation dilemma here.
+2. How to formalize reinforcement learning in mathematical terms? We will define Markov Decision Process and use it for reasoning about reinforcement learning.
+3. How do we form long-term strategies? We define “discounted future reward”, that forms the main basis for the algorithms in the next sections.
+4. How can we estimate or approximate the future reward? Simple table-based Q-learning algorithm is defined and explained here.
+5. What if our state space is too big? Here we see how Q-table can be replaced with a (deep) neural network.
+6. What do we need to make it actually work? Experience replay technique will be discussed here, that stabilizes the learning with neural networks.
+7. Are we done yet? Finally we will consider some simple solutions to the exploration-exploitation problem.
+
+未来路线图：
+
+1. 强化学习的主要挑战是什么？我们这里将展示信度分配问题和探索-利用算法的困境。
+2. 如何从数学角度阐释增强学习？我们将定义马尔可夫决策过程，并用它来推理强化学习。
+3. 我们如何形成长期战略？我们定义“未来奖励折扣”，是接下来章节中算法的主要依据。
+4. 我们怎样才能估计或近似未来的奖励？基于表的简单Q-learning算法的定义和说明。
+5. 如果我们的状态空间太大了怎么办？我们将看到Q-table可以用（深）神经网络替代。
+6. 我们需要什么使它的实际工作？这里将讨论经验回放技术，用来稳定神经网络学习。
+7. 我们是完成了吗？最后，我们会考虑遗传算法的一些简单解决方案。
+
+Reinforcement Learning
+
+Consider the game Breakout. In this game you control a paddle at the bottom of the screen and have to bounce the ball back to clear all the bricks in the upper half of the screen. Each time you hit a brick, it disappears and your score increases – you get a reward.
+以打砖块为例，这个游戏中，你控制屏幕底部的挡板反弹球来清理屏幕上办部分的砖块。每次你击中一个砖块，它就会消失，你的分数增长--你获取奖励。
+image::http://www.nervanasys.com/wp-content/uploads/2015/12/Screen-Shot-2015-12-21-at-11.08.53-AM.png[打砖块]
+Figure 1: Atari Breakout game. Image credit: DeepMind.
+
+Suppose you want to teach a neural network to play this game. Input to your network would be screen images, and output would be three actions: left, right or fire (to launch the ball). It would make sense to treat it as a classification problem – for each game screen you have to decide, whether you should move left, right or press fire. Sounds straightforward? Sure, but then you need training examples, and a lots of them. Of course you could go and record game sessions using expert players, but that’s not really how we learn. We don’t need somebody to tell us a million times which move to choose at each screen. We just need occasional feedback that we did the right thing and can then figure out everything else ourselves.
+
+假设你要教一个神经网络玩这个游戏。输入网络的是屏幕图像，输出是三个动作：左，右或发射（启动球）。把它当作一个分类问题是合理的—每个游戏画面，你需要做出决定，往左移，往右移或按发射键。听起来很简单？当然，但你需要训练示例，很多很多。当然，你可以去使用高手玩家的游戏记录会话，但是这不是真的。我们是怎么学习的？。我们不需要别人来告诉我们一百万次在每个屏幕如何移动。我们只需正确操作的偶尔反馈，然后可以自己理解所有的事情。
+
+This is the task reinforcement learning tries to solve. Reinforcement learning lies somewhere in between supervised and unsupervised learning. Whereas in supervised learning one has a target label for each training example and in unsupervised learning one has no labels at all, in reinforcement learning one has sparse and time-delayed labels – the rewards. Based only on those rewards the agent has to learn to behave in the environment.
+
+这是强化学习设法解决的任务。强化学习介于在监督和无监督学习之间。在监督学习每个训练示例都有目标标签，而无监督学习没有一个标签。在增强学习中，有稀疏，延时的标签 —回报，基于这些回报，代理学习在环境如何表现。
+
+While the idea is quite intuitive, in practice there are numerous challenges. For example when you hit a brick and score a reward in the Breakout game, it often has nothing to do with the actions (paddle movements) you did just before getting the reward. All the hard work was already done, when you positioned the paddle correctly and bounced the ball back. This is called the credit assignment problem – i.e., which of the preceding actions was responsible for getting the reward and to what extent.
+
+虽然想法很直观的，在实践中却有许多挑战。例如，在打砖块中，当你击中砖块并获取得分，但在你获取回报之前，往往没有任何的动作（挡板移动）。在你正确放置挡板和回弹球之后，所有困难的工作已经完成。这是这就是所谓的信度分配问题—即，哪一个前述的行动带来了回报以及到什么程度。
+
+Once you have figured out a strategy to collect a certain number of rewards, should you stick with it or experiment with something that could result in even bigger rewards? In the above Breakout game a simple strategy is to move to the left edge and wait there. When launched, the ball tends to fly left more often than right and you will easily score about 10 points before you die. Will you be satisfied with this or do you want more? This is called the explore-exploit dilemma – should you exploit the known working strategy or explore other, possibly better strategies.
+
+一旦你找到了一个能收集一定奖励的策略，你应该坚持下去还是实验一些可能获取更大回报的策略？在上面的打砖块游戏中，一个简单的策略是移动到左边缘并在那里等候。启动后，球向左飞比往右的的可能大得多，你死之前可以轻松得10分左右。你会满租这个还是想要更多？这就是所谓的探索-利用困境—你应该利用已知工作中的策略，还是探索其他的，可能有更好的策略。
+
+Reinforcement learning is an important model of how we (and all animals in general) learn. Praise from our parents, grades in school, salary at work – these are all examples of rewards. Credit assignment problems and exploration-exploitation dilemmas come up every day both in business and in relationships. That’s why it is important to study this problem, and games form a wonderful sandbox for trying out new approaches.
+
+强化学习是我们（普通意义上的动物）如何学习的重要模型。从我们的父母获取赞扬，在校获取成绩，工作获取薪水— 这些都是回报的例子。信度分配问题和探索-利用难题每天都出现在商业和关系中。这就是为什么来研究这个问题是非常重要的，游戏 是尝试新方法的奇妙的沙箱。
+
+Markov Decision Process
+
+Now the question is, how do you formalize a reinforcement learning problem, so that you can reason about it? The most common method is to represent it as a Markov decision process.
+Suppose you are an agent, situated in an environment (e.g. Breakout game). The environment is in a certain state (e.g. location of the paddle, location and direction of the ball, existence of every brick and so on). The agent can perform certain actions in the environment (e.g. move the paddle to the left or to the right). These actions sometimes result in a reward (e.g. increase in score). Actions transform the environment and lead to a new state, where the agent can perform another action, and so on. The rules for how you choose those actions are called policy. The environment in general is stochastic, which means the next state may be somewhat random (e.g. when you lose a ball and launch a new one, it goes towards a random direction).
